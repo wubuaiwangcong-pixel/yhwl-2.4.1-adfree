@@ -1,0 +1,14 @@
+# build outputs / local caches
+build/
+**/build/
+dist/
+*.apk
+*.class
+__pycache__/
+*.pyc
+.DS_Store
+
+# reverse-engineering intermediates (not committed)
+reverse/unpack/decoded/
+reverse/unpack/dumped/
+reverse/unpack/libSecShell.unpacked.bin
