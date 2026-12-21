@@ -47,7 +47,7 @@ KEYSTORE="${KEYSTORE:-$ROOT/keystore/adblock.keystore}"
 KS_PASS="${KS_PASS:-android}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-adblock}"
-OUT="${OUT:-$ROOT/../dist/yhwl-2.4.1-adblock-lsposed-v1.0.4.apk}"
+OUT="${OUT:-$ROOT/../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk}"
 
 for f in "$JAVAC" "$JAVA" "$JAR" "$ANDROID_JAR" "$LIBXPOSED_JAR" \
          "$D8_JAR" "$APKSIGNER_JAR" "$AAPT" "$ZIPALIGN"; do

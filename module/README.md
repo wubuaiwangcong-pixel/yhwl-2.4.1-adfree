@@ -9,7 +9,7 @@
 
 ## 安装与启用
 
-1. 安装 Release 资产 `yhwl-2.4.1-adblock-lsposed-v1.0.4.apk`。
+1. 安装 Release 资产 `一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`。
 2. 打开 LSPosed 管理器，在“模块”里启用“一合物联去广告”。
 3. 将该模块的作用域只勾选 `一合物联`（`com.yhwl.myapplication`）。
 4. 强停一合物联后重新打开。
@@ -100,7 +100,7 @@ ANDROID_HOME=/path/to/android-sdk ./build.sh
 # 也可以：ANDROID_JAR=... D8_JAR=... APKSIGNER_JAR=... AAPT=... ZIPALIGN=... ./build.sh
 ```
 
-默认输出：`../dist/yhwl-2.4.1-adblock-lsposed-v1.0.4.apk`（`dist/` 不入库）。
+默认输出：`../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`（`dist/` 不入库）。
 Android SDK 工具不随仓库分发。
 
 签名证书 SHA-256：`6351314a3633641f99888f8d5bc5c029074348b3fddf158e8422ade3518c89fe`。

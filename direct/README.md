@@ -1,6 +1,6 @@
 # 直装版（无需 LSPosed）
 
-- 成品：Release 资产 `yhwl-2.4.1-adblock-direct.apk`
+- 成品：Release 资产 `一合物联_2.4.1_去广告直装版.apk`
 - 包名/版本：`com.yhwl.myapplication` / 2.4.1（versionCode 33）
 - 大小：57,845,251 字节
 - SHA-256：`7d10c296e00ed773361b26b89885e4d7ab38eff0ab3e9c1dcaef869562724635`
@@ -79,4 +79,4 @@
    2.20+ 的 arm64 aapt2。
 7. `python3 <仓库>/direct/repack_16k.py unsigned.apk unsigned-16k.apk`，把未压缩条目按
    4 字节、`lib/*.so` 按 16KB 对齐。
-8. 用 `apksigner` 对 `unsigned-16k.apk` 做 v2/v3 签名，输出 `yhwl-2.4.1-adblock-direct.apk`。
+8. 用 `apksigner` 对 `unsigned-16k.apk` 做 v2/v3 签名，输出 `一合物联_2.4.1_去广告直装版.apk`。
