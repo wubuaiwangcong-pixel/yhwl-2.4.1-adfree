@@ -38,6 +38,9 @@
 - `一合物联_2.4.1_去广告直装版.apk`：直装版
 - `一合物联_2.4.1_校验值.txt`：资产校验值
 
+> GitHub Release 的资产文件名会归一化为 ASCII；页面显示的中文名是资产标签，实际下载文件名
+> 为 `yihewulian_2.4.1_LSP_quguanggao_v1.0.4.apk`、`yihewulian_2.4.1_zhizhuang_quguanggao.apk`。
+
 ## 仓库内容
 
 ```text
