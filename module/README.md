@@ -88,7 +88,6 @@
 
 - `src/`、`res/`、`AndroidManifest.xml`、`META-INF/xposed/`
 - `libs/libxposed-api-101.jar`（Apache-2.0，许可证随附）
-- `keystore/adblock.keystore`（公开测试密钥，别名 `adblock`，密码均为 `android`）
 - `build.sh`、`merge_apk.py`
 
 需要 JDK 17+ 与 Android SDK（`android.jar`、`aapt`、`zipalign`、`d8.jar`、
@@ -96,16 +95,24 @@
 
 ```bash
 cd module
-ANDROID_HOME=/path/to/android-sdk ./build.sh
-# 也可以：ANDROID_JAR=... D8_JAR=... APKSIGNER_JAR=... AAPT=... ZIPALIGN=... ./build.sh
+KEYSTORE=/path/to/your.keystore KS_PASS=... KEY_PASS=... \
+  ANDROID_HOME=/path/to/android-sdk ./build.sh
+# 也可以：ANDROID_JAR=... D8_JAR=... APKSIGNER_JAR=... AAPT=... ZIPALIGN=...
+```
+
+签名证书不随仓库分发，构建时必须提供自己的 keystore（默认别名 `adblock`）及密码。
+生成示例：
+
+```bash
+keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias adblock \
+  -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 默认输出：`../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`（`dist/` 不入库）。
 Android SDK 工具不随仓库分发。
 
-签名证书 SHA-256：`6351314a3633641f99888f8d5bc5c029074348b3fddf158e8422ade3518c89fe`。
 Release 资产 SHA-256：`ee60793776078ba248fdff7519a48cf56e50bdfd4a46a522acb604d3f580021c`。
-重建 APK 与 Release 资产功能一致；ZIP 时间戳和工具版本可能导致哈希不同。
+用你自己的证书重建时，签名证书与 APK 哈希都会与 Release 资产不同；功能一致。
 
 ## 版本记录
 

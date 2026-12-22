@@ -19,9 +19,22 @@ ANDROID_HOME=/path/to/android-sdk ./build.sh
 ```
 
 也可以用环境变量分别指定：`ANDROID_JAR`、`D8_JAR`、`APKSIGNER_JAR`、`AAPT`、
-`ZIPALIGN`。脚本默认使用 `libs/libxposed-api-101.jar`，签名密钥为
-`keystore/adblock.keystore`（别名 `adblock`，密码 `android`）。输出：
-`dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`。
+`ZIPALIGN`。脚本默认使用 `libs/libxposed-api-101.jar`。签名证书不随仓库分发，
+构建时必须提供自己的 keystore 与密码：
+
+```bash
+KEYSTORE=/path/to/your.keystore KS_PASS=... KEY_PASS=... \
+  ANDROID_HOME=/path/to/android-sdk ./build.sh
+```
+
+生成密钥示例：
+
+```bash
+keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias adblock \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+输出：`dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`。
 
 ## 2. 直装版
 
@@ -38,7 +51,8 @@ ANDROID_HOME=/path/to/android-sdk ./build.sh
    arm64 aapt2。
 6. `python3 <仓库>/direct/repack_16k.py unsigned.apk unsigned-16k.apk`，重排未压缩
    条目并做 16KB 原生库页对齐。
-7. 用 `apksigner` 做 v2/v3 签名，输出 `一合物联_2.4.1_去广告直装版.apk`。
+7. 用 `apksigner` 和你自己的 keystore 做 v2/v3 签名，输出
+   `一合物联_2.4.1_去广告直装版.apk`。
 
 完整说明见 `direct/README.md`。成品签名与官方不同，不能覆盖安装官方版。
 

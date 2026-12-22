@@ -41,13 +41,25 @@ fi
 JAVAC="$JAVA_HOME/bin/javac"
 JAVA="$JAVA_HOME/bin/java"
 JAR="$JAVA_HOME/bin/jar"
-KEYTOOL="$JAVA_HOME/bin/keytool"
 
-KEYSTORE="${KEYSTORE:-$ROOT/keystore/adblock.keystore}"
-KS_PASS="${KS_PASS:-android}"
-KEY_PASS="${KEY_PASS:-android}"
+# 签名证书不随仓库分发：构建时必须由使用者提供自己的 keystore 与密码。
+KEYSTORE="${KEYSTORE:-}"
+KS_PASS="${KS_PASS:-}"
+KEY_PASS="${KEY_PASS:-}"
 KEY_ALIAS="${KEY_ALIAS:-adblock}"
 OUT="${OUT:-$ROOT/../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk}"
+
+if [ ! -f "$KEYSTORE" ]; then
+    echo "signing keystore not found: set KEYSTORE=/path/to/your.keystore" >&2
+    echo "generate one with:" >&2
+    echo "  keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias adblock \\" >&2
+    echo "    -keyalg RSA -keysize 2048 -validity 10000" >&2
+    exit 1
+fi
+if [ -z "$KS_PASS" ] || [ -z "$KEY_PASS" ]; then
+    echo "set KS_PASS and KEY_PASS to your keystore/key passwords" >&2
+    exit 1
+fi
 
 for f in "$JAVAC" "$JAVA" "$JAR" "$ANDROID_JAR" "$LIBXPOSED_JAR" \
          "$D8_JAR" "$APKSIGNER_JAR" "$AAPT" "$ZIPALIGN"; do
@@ -57,15 +69,6 @@ for f in "$JAVAC" "$JAVA" "$JAR" "$ANDROID_JAR" "$LIBXPOSED_JAR" \
         exit 1
     fi
 done
-
-if [ ! -f "$KEYSTORE" ]; then
-    mkdir -p "$(dirname "$KEYSTORE")"
-    "$KEYTOOL" -genkeypair -noprompt \
-        -keystore "$KEYSTORE" -storetype PKCS12 \
-        -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-        -storepass "$KS_PASS" -keypass "$KEY_PASS" \
-        -dname "CN=YHWL AdBlock, OU=Local, O=Local, L=Local, ST=Local, C=CN"
-fi
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/classes" "$BUILD/dex" "$(dirname "$OUT")"

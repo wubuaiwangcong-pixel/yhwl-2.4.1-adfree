@@ -48,7 +48,7 @@ app/
 ├── decompiled/   dex_5 的 JADX 反编译源码树（可直接浏览）
 └── dex/          6 个脱壳真实 DEX（反编译/直装构建输入）
 reverse/          广告分析报告、Frida Hook、SecShell/DEX 脱壳脚本
-module/           LSPosed 模块源码、构建脚本、libxposed API、公开测试 keystore
+module/           LSPosed 模块源码、构建脚本、libxposed API（签名证书需自备）
 direct/           直装版补丁脚本、16KB 页对齐脚本和说明
 BUILD.md          构建流程
 ```
@@ -58,7 +58,8 @@ BUILD.md          构建流程
 见 [BUILD.md](BUILD.md)。模块构建需要 JDK 17+ 与 Android SDK（`android.jar`、
 aapt/zipalign、d8、apksigner）；Android SDK 工具不入库。模块编译依赖
 `module/libs/libxposed-api-101.jar` 已随源码提供，许可证见
-`module/libs/`。
+`module/libs/`。签名证书不随仓库分发，构建时需自备 keystore 并设 `KEYSTORE`、
+`KS_PASS`、`KEY_PASS`（见 [BUILD.md](BUILD.md)）。
 
 ## 许可证与声明
 

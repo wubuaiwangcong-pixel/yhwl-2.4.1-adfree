@@ -4,8 +4,7 @@
 - 包名/版本：`com.yhwl.myapplication` / 2.4.1（versionCode 33）
 - 大小：57,845,251 字节
 - SHA-256：`7d10c296e00ed773361b26b89885e4d7ab38eff0ab3e9c1dcaef869562724635`
-- 签名：与 LSPosed 模块同一套本地证书（证书 SHA-256：
-  `6351314a3633641f99888f8d5bc5c029074348b3fddf158e8422ade3518c89fe`）
+- 签名：本地测试签名；仓库不附带签名证书，重建时需自备 keystore
 
 ## 与 LSPosed 版的关系
 

@@ -30,5 +30,5 @@ jar 为编译依赖，未修改。本项目与 libxposed/LSPosed 项目无隶属
 
 ## 签名密钥
 
-`module/keystore/adblock.keystore` 是公开测试密钥（别名 `adblock`，密码 `android`），
-用于复现本项目 APK 的签名，不应视为可信的生产发布签名。
+仓库不附带任何签名证书或固定密码。构建时需要使用者提供自己的 keystore 与密码；
+Release 中的 APK 使用本地测试签名，仅用于研究，不应视为可信的生产发布签名。
