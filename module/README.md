@@ -1,7 +1,7 @@
 # 一合物联 2.4.1 去广告 LSPosed 模块
 
 - 模块包名：`com.idlike.yhwl.adblock`
-- 模块版本：1.0.4（versionCode 5）
+- 模块版本：1.0.5（versionCode 6）
 - Xposed API：libxposed 101（`minApiVersion=101`）
 - 宿主：`com.yhwl.myapplication`（一合物联 2.4.1）
 - 默认作用域：`com.yhwl.myapplication`
@@ -9,14 +9,14 @@
 
 ## 安装与启用
 
-1. 安装 Release 资产 `一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`。
+1. 安装 Release 资产 `一合物联_2.4.1_去广告LSP模块_v1.0.5.apk`。
 2. 打开 LSPosed 管理器，在“模块”里启用“一合物联去广告”。
 3. 将该模块的作用域只勾选 `一合物联`（`com.yhwl.myapplication`）。
 4. 强停一合物联后重新打开。
 
 模块没有桌面图标，安装后不会在桌面出现；这是正常现象。
 
-## Hook 清单（只做展示层拦截）
+## Hook 清单（广告/UI 拦截 + 性能优化）
 
 1. AnyThink/TopOn 应用层门面 `r0.g`：
    - `k`：开屏
@@ -44,6 +44,20 @@
      “兑换”（`exchangeRelativeLayout`）入口。
    - `GoodsDetailActivity.initView()`：隐藏商品详情底部兑换栏（`bottomInclude`）。
 
+5. 性能优化（v1.0.5）：
+   - `App.showSplashOnResume(Activity)`：后台回前台不再启动 `SplashActivity`。
+   - `b0.a.c()`：通过反射 `LiveData` 字段立即回调空列表，跳过首次开屏的
+     `/api/adv/common/adv` 请求；不直接拦 `z0.a.a`，避免开屏卡住。
+   - `GoodsDetailActivity.ag()` / `ah()`：停止 5 秒/2 分钟插屏广告轮询。
+   - `b0.d.j(int)`、`b0.c.c()`、`bt.a.h(int)`：跳过首页“超值福利”/“兑换商品”
+     和兑换页的隐藏数据请求；`b0.d.l(int)`、`bt.a.i(int)`、`bt.a.j(String)` 被
+     任务页/订单页/商品详情页共用，未拦截。
+   - `a0.bc.c()/d()/e()`、`a0.e.c()/d()/e()`：跳过隐藏的福利页/兑换页初始化与数据加载。
+   - `ATSDK.start()` / `ATSDK.init(Context,String,String)`：跳过 TopOn 广告 SDK 初始化。
+   - `UMConfigure.preInit(...)` / `UMConfigure.init(...,int,String)`：跳过友盟统计初始化。
+   - `DeviceIdentifier.register(...)`：跳过 OAID 采集。
+   - `App.configAdSdkPrivacy()`：跳过百度/快手/穿山甲广告适配器隐私配置。
+
 注入时机：SecShell 是在 `AW.attachBaseContext()` 中先 `System.loadLibrary("SecShell")`（此时
 `JNI_OnLoad` 解密并装载真实 DEX），再调用 `super.attachBaseContext()`。模块在
 `Application.attachBaseContext()` 返回后安装目标 Hook，并额外用 `Application.onCreate()` 与
@@ -63,8 +77,8 @@
 ## 明确不做的事
 
 - 不伪造广告关闭、广告曝光、点击或激励回调；不绕过广告奖励校验。
-- 不拦截 AnyThink/自建广告的初始化请求和广告列表网络请求，只拦展示层。
-  这样 Hook 数量最少，也不会因为阻断网络回调导致开屏卡住。
+- v1.0.4 及之前只拦展示层；v1.0.5 额外跳过广告/统计 SDK 初始化、首次开屏广告
+  列表请求和隐藏页数据请求，需真机回归确认无 SDK 依赖问题。
 - 不修改宿主 APK、不修改签名、不触碰宿主业务数据。
 - 功能精简只隐藏 UI 与入口，不删除/改写后端数据，也不拦截商品或任务接口请求；
   若通过外部路由直接打开商品详情，底部兑换栏仍会被隐藏。
@@ -78,7 +92,10 @@
 - **发布前没有可用的真实 root/LSPosed 运行时，未做真机 Hook 回归**；APK 仅完成静态校验。
 - 需要 LSPosed 支持 libxposed API 101。
 - 若启用后无效果，先在 LSPosed 日志中过滤标签 `YHWL-AdBlock`：
-  - `installed hooks=16` 表示 10 个广告 Hook 与 6 个功能 UI Hook 全部挂上；
+  - v1.0.4 的 `installed hooks=16` 表示 10 个广告 Hook 与 6 个功能 UI Hook 全部挂上；
+  - v1.0.5 应大于 16，包含广告/UI 16 个与性能优化 Hook（数量取决于
+    `DeviceIdentifier.register` 的重载数）；新增 Hook 若未命中会记录
+    `hook ... failed` 日志，可据此确认；
   - 只有 `install deferred` 或数量不足，需确认作用域是否正确、宿主版本是否仍为 2.4.1、
     LSPosed 是否支持 API 101。
 
@@ -108,10 +125,10 @@ keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias adblock \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-默认输出：`../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`（`dist/` 不入库）。
+默认输出：`../dist/一合物联_2.4.1_去广告LSP模块_v1.0.5.apk`（`dist/` 不入库）。
 Android SDK 工具不随仓库分发。
 
-Release 资产 SHA-256：`ee60793776078ba248fdff7519a48cf56e50bdfd4a46a522acb604d3f580021c`。
+Release 资产 SHA-256：`b4ee2f7586cd34b9783b899b3348250226cbbee696c8bfb621a997f1188e6e4d`。
 用你自己的证书重建时，签名证书与 APK 哈希都会与 Release 资产不同；功能一致。
 
 ## 版本记录
@@ -123,3 +140,5 @@ Release 资产 SHA-256：`ee60793776078ba248fdff7519a48cf56e50bdfd4a46a522acb604
 - 1.0.3：补隐藏底部“福利”入口、整个“福利”页，以及“我的”页“福利查看/积分订单”；
   底栏仅保留首页、扫码、我的。
 - 1.0.4：隐藏“我的”界面“可提现收益”整卡（含金额与“提现”按钮）。
+- 1.0.5：新增性能优化 Hook：跳过回前台开屏页、首次开屏广告列表请求、商品详情
+  插屏轮询、隐藏页数据请求、TopOn/友盟/OAID 初始化与广告适配器隐私配置。

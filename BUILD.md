@@ -34,7 +34,7 @@ keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias adblock \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-输出：`dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk`。
+输出：`dist/一合物联_2.4.1_去广告LSP模块_v1.0.5.apk`。
 
 ## 2. 直装版
 

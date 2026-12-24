@@ -47,7 +47,7 @@ KEYSTORE="${KEYSTORE:-}"
 KS_PASS="${KS_PASS:-}"
 KEY_PASS="${KEY_PASS:-}"
 KEY_ALIAS="${KEY_ALIAS:-adblock}"
-OUT="${OUT:-$ROOT/../dist/一合物联_2.4.1_去广告LSP模块_v1.0.4.apk}"
+OUT="${OUT:-$ROOT/../dist/一合物联_2.4.1_去广告LSP模块_v1.0.5.apk}"
 
 if [ ! -f "$KEYSTORE" ]; then
     echo "signing keystore not found: set KEYSTORE=/path/to/your.keystore" >&2

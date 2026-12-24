@@ -10,6 +10,7 @@ import android.widget.TextView;
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 
@@ -97,6 +98,7 @@ public final class AdBlockModule extends XposedModule {
             count += hookSelfAds(app, splash);
             count += hookPangle(home);
             count += hookFeatureUi(cl, home);
+            count += hookPerf(cl, app);
             installed = true;
             dlog("installed hooks=" + count);
         } catch (Throwable t) {
@@ -325,6 +327,131 @@ public final class AdBlockModule extends XposedModule {
         }
 
         return count;
+    }
+
+    /**
+     * 性能优化：去掉广告拦截后仍残留的无效初始化、定时器和隐藏页面数据请求。
+     * 所有 Hook 都按当前 2.4.1 的混淆类名/方法名精确匹配；类或方法不存在时跳过。
+     */
+    private int hookPerf(ClassLoader cl, Class<?> app) {
+        int count = 0;
+
+        // 1) 后台回前台（>5s 且距上次 >30s）不再拉起 SplashActivity，避免闪屏和广告列表请求。
+        Method showSplash = find(app, "showSplashOnResume", 1);
+        if (showSplash != null && hookMethod(showSplash, chain -> null)) {
+            count++;
+        }
+
+        // 2) 首次启动：b0.a.c() 立即用空列表回调，跳过 /api/adv/common/adv 请求。
+        //    不能直接拦 z0.a.a，否则 LiveData 不更新，SplashActivity.p 不触发会卡开屏。
+        try {
+            Class<?> splashVm = Class.forName("b0.a", false, cl);
+            Method c = find(splashVm, "c", 0);
+            Field liveField = splashVm.getDeclaredField("a");
+            liveField.setAccessible(true);
+            Method postValue = liveField.getType().getMethod("postValue", Object.class);
+            if (c != null && c.getReturnType() == void.class) {
+                if (hookMethod(c, chain -> {
+                    try {
+                        Object live = liveField.get(chain.getThisObject());
+                        if (live != null) {
+                            postValue.invoke(live, new ArrayList<Object>());
+                        }
+                    } catch (Throwable t) {
+                        dlog("empty splash list failed: " + t);
+                    }
+                    return null;
+                })) {
+                    count++;
+                }
+            }
+        } catch (Throwable t) {
+            dlog("hook splash viewmodel failed: " + t);
+        }
+
+        // 3) 商品详情：打断 5 秒/2 分钟广告轮询定时器链。
+        try {
+            Class<?> goods = Class.forName(
+                    "com.yhwl.myapplication.good.activity.GoodsDetailActivity", false, cl);
+            for (String name : new String[]{"ag", "ah"}) {
+                Method m = find(goods, name, 0);
+                if (m != null && m.getReturnType() == void.class
+                        && hookMethod(m, chain -> null)) {
+                    count++;
+                }
+            }
+        } catch (Throwable t) {
+            dlog("hook goods timers failed: " + t);
+        }
+
+        // 4) 隐藏功能仍会请求数据：首页超值福利/兑换商品、福利页、兑换页。
+        //    b0.d.l() 被任务页共用，不能全局拦；只拦仅首页使用的 b0.d.j()。
+        count += hookVoid(cl, "b0.d", "j", 1);
+        count += hookVoid(cl, "b0.c", "c", 0);
+        count += hookVoid(cl, "bt.a", "h", 1);
+        for (String name : new String[]{"c", "d", "e"}) {
+            count += hookVoid(cl, "a0.bc", name, 0);
+            count += hookVoid(cl, "a0.e", name, 0);
+        }
+
+        // 5) 广告/统计 SDK 初始化：广告展示入口已全部拦截。
+        count += hookExactVoid(cl, "com.anythink.core.api.ATSDK", "start");
+        count += hookExactVoid(cl, "com.anythink.core.api.ATSDK", "init",
+                Context.class, String.class, String.class);
+        count += hookExactVoid(cl, "com.umeng.commonsdk.UMConfigure", "preInit",
+                Context.class, String.class, String.class);
+        count += hookExactVoid(cl, "com.umeng.commonsdk.UMConfigure", "init",
+                Context.class, String.class, String.class, int.class, String.class);
+        try {
+            Class<?> oaid = Class.forName(
+                    "com.github.gzuliyujiang.oaid.DeviceIdentifier", false, cl);
+            for (Method m : oaid.getDeclaredMethods()) {
+                if ("register".equals(m.getName())
+                        && m.getParameterTypes().length == 1
+                        && m.getReturnType() == void.class
+                        && hookMethod(m, chain -> null)) {
+                    count++;
+                }
+            }
+        } catch (Throwable t) {
+            dlog("hook oaid failed: " + t);
+        }
+
+        // 6) 跳过百度/快手/穿山甲广告适配器的隐私配置。
+        Method privacy = find(app, "configAdSdkPrivacy", 0);
+        if (privacy != null && hookMethod(privacy, chain -> null)) {
+            count++;
+        }
+
+        return count;
+    }
+
+    private int hookVoid(ClassLoader cl, String className, String methodName, int params) {
+        try {
+            Class<?> cls = Class.forName(className, false, cl);
+            Method m = find(cls, methodName, params);
+            if (m != null && m.getReturnType() == void.class
+                    && hookMethod(m, chain -> null)) {
+                return 1;
+            }
+        } catch (Throwable t) {
+            dlog("hook " + className + "." + methodName + " failed: " + t);
+        }
+        return 0;
+    }
+
+    private int hookExactVoid(ClassLoader cl, String className, String methodName,
+                              Class<?>... params) {
+        try {
+            Class<?> cls = Class.forName(className, false, cl);
+            Method m = cls.getDeclaredMethod(methodName, params);
+            if (m.getReturnType() == void.class && hookMethod(m, chain -> null)) {
+                return 1;
+            }
+        } catch (Throwable t) {
+            dlog("hook " + className + "." + methodName + " failed: " + t);
+        }
+        return 0;
     }
 
     private static void hideBenefitSection(View root) {

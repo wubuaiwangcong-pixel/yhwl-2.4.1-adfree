@@ -2,4 +2,4 @@ minApiVersion=101
 targetApiVersion=101
 staticScope=false
 exceptionMode=protective
-description=一合物联 2.4.1 去广告（只拦广告展示）
+description=一合物联 2.4.1 去广告与性能精简
