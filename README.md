@@ -12,6 +12,22 @@
   商品详情广告轮询、隐藏页数据请求，以及广告/统计 SDK 初始化。
 - 只处理展示层，不伪造广告曝光、点击或激励奖励，不改后端业务数据。
 
+## 实现原理
+
+- **广告拦截**：LSPosed 模块在真实 DEX 加载后，hook 应用层广告门面 `r0.g` 的
+  `k/ar/as/at/aq/aw` 等方法直接返回；`App.getArrayAdvList()` 返回空列表；
+  `SplashActivity.p()` 清空开屏列表，`SplashActivity.ai()` 直接调用 `aj()` 跳主界面；
+  首页直连穿山甲的 `a0.ab.V()` 直接返回。
+- **UI 隐藏**：在对应 Fragment/Activity 的视图创建后隐藏入口和页面控件（布局
+  id `moneyGridView`、`taskRelativeLayout`、`exchangeRelativeLayout`、`ll_mytask`、
+  `ll_orderlist`、`bottomInclude` 等）。
+- **性能优化（v1.0.5）**：hook `App.showSplashOnResume()` 避免回前台重复拉起开屏；
+  hook `b0.a.c()` 以空列表回调跳过首次开屏广告请求；hook 商品详情 `ag()/ah()` 停止
+  插屏轮询；跳过隐藏页的初始化/数据请求；跳过 `ATSDK`、`UMConfigure`、OAID 等
+  SDK 初始化与广告适配器隐私配置。
+- **直装版**：直接改写脱壳后的 `dex_5` smali 与布局 XML，去掉 SecShell 壳并重打包，
+  不依赖 LSPosed。
+
 ## 两个成品
 
 | 版本 | 说明 | 前提 |

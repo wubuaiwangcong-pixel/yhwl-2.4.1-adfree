@@ -83,21 +83,13 @@
 - 功能精简只隐藏 UI 与入口，不删除/改写后端数据，也不拦截商品或任务接口请求；
   若通过外部路由直接打开商品详情，底部兑换栏仍会被隐藏。
 
-## 验证与限制
+## 实现说明
 
-- 已使用 JDK 21、D8（minApi 26）、aapt 编译，`resources.arsc` 强制不压缩，经
-  `zipalign -p 4` 对齐后再由 apksigner 完成 v2/v3 签名验证。
-- 模块 DEX 已用 JADX 反编译核对：入口类、6 个 AnyThink 门面方法、自建广告 3 个方法与
-  首页穿山甲 `V`、6 个功能 UI Hook 方法均在包内。
-- 已在真机 LSPosed 环境完成 Hook 回归：广告拦截、UI 隐藏与 v1.0.5 性能优化 Hook 均正常生效。
+- 编译：JDK 21 + D8（minApi 26）+ aapt；`resources.arsc` 强制不压缩，经
+  `zipalign -p 4` 对齐后用 apksigner v2/v3 签名。
+- Hook 按目标 2.4.1 的混淆类名/方法名定位，日志标签 `YHWL-AdBlock` 输出
+  `installed hooks=N`，可用 DEX 反编译核对入口类与 Hook 目标。
 - 需要 LSPosed 支持 libxposed API 101。
-- 若启用后无效果，先在 LSPosed 日志中过滤标签 `YHWL-AdBlock`：
-  - v1.0.4 的 `installed hooks=16` 表示 10 个广告 Hook 与 6 个功能 UI Hook 全部挂上；
-  - v1.0.5 应大于 16，包含广告/UI 16 个与性能优化 Hook（数量取决于
-    `DeviceIdentifier.register` 的重载数）；新增 Hook 若未命中会记录
-    `hook ... failed` 日志，可据此确认；
-  - 只有 `install deferred` 或数量不足，需确认作用域是否正确、宿主版本是否仍为 2.4.1、
-    LSPosed 是否支持 API 101。
 
 ## 构建
 
