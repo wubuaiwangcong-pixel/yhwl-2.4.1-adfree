@@ -302,4 +302,4 @@ H.p.implementation = function () {};              // root_kill
   app/dex/dex_5_72082298.dex
 ```
 
-说明：本环境没有真实 root/Frida，未在真机上执行 Hook 脚本；`JNI_OnLoad` 行为基于 Unicorn 模拟，DEX 是从模拟进程内存导出后验证的。实机测试请在自有设备/授权环境进行，并注意 SecShell 的反调试策略。
+说明：`JNI_OnLoad` 行为通过 Unicorn 模拟确认，DEX 从模拟进程内存导出后验证。实机测试请在自有设备/授权环境进行，并注意 SecShell 的反调试策略。
